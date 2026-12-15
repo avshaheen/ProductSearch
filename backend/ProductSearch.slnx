@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="ProductSearch.Domain/ProductSearch.Domain.csproj" />
+  <Project Path="ProductSearch.DataAccess/ProductSearch.DataAccess.csproj" />
+  <Project Path="ProductSearch.Application/ProductSearch.Application.csproj" />
+</Solution>

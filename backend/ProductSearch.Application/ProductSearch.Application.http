@@ -1,0 +1,41 @@
+# Try the API without the frontend: in Visual Studio click "Send request" above each request.
+# Run the API first (F5).
+
+@api = http://localhost:5100
+@productId = 00000000-0000-0000-0000-000000000000
+
+### Is everything running?
+GET {{api}}/api/health
+
+### Add the 24 example products (needs Ollama for the embeddings)
+POST {{api}}/api/products/samples
+
+### All products
+GET {{api}}/api/products
+
+### Categories (for the filter)
+GET {{api}}/api/products/categories
+
+### Semantic search: none of these words are in the product text, it still finds the travel mug
+GET {{api}}/api/search?q=keep my coffee hot&mode=Semantic
+
+### Keyword search with the same words: finds nothing
+GET {{api}}/api/search?q=keep my coffee hot&mode=Keyword
+
+### Semantic search with filters (%26 = "&")
+GET {{api}}/api/search?q=something for a long flight&category=Electronics&maxPrice=500
+
+### Similar products (copy an "id" from the results into @productId above)
+GET {{api}}/api/products/{{productId}}/similar
+
+### Add a product
+POST {{api}}/api/products
+Content-Type: application/json
+
+{
+  "name": "Brewline Cold Brew Bottle",
+  "category": "Home & Kitchen",
+  "brand": "Brewline",
+  "description": "Make smooth iced coffee overnight in the fridge. Fine mesh filter, airtight lid, 1 litre.",
+  "price": 99
+}

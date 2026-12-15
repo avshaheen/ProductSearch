@@ -1,0 +1,106 @@
+<div class="page">
+  <form class="search" (submit)="$event.preventDefault(); search()">
+    <input
+      type="search"
+      class="query"
+      [value]="query()"
+      (input)="query.set($any($event.target).value)"
+      placeholder="Describe what you need, e.g. “keep my coffee hot”"
+      aria-label="Search products"
+      maxlength="200"
+      autofocus
+    />
+    <button type="submit" class="btn btn-primary" [disabled]="!query().trim() || searching()">
+      @if (searching()) {
+        <span class="spinner"></span>
+      } @else {
+        Search
+      }
+    </button>
+  </form>
+
+  <div class="controls">
+    <div class="modes" role="radiogroup" aria-label="Search mode">
+      @for (m of modes; track m.value) {
+        <button type="button" role="radio" [attr.aria-checked]="mode() === m.value" [class.active]="mode() === m.value" (click)="setMode(m.value)">
+          {{ m.label }}
+        </button>
+      }
+    </div>
+
+    <label>
+      Category
+      <select (change)="category.set($any($event.target).value || null)">
+        <option value="">All</option>
+        @for (c of categories(); track c) {
+          <option [value]="c" [selected]="c === category()">{{ c }}</option>
+        }
+      </select>
+    </label>
+
+    <label>
+      Max price (AED)
+      <input type="number" min="0" step="10" class="price" (input)="setMaxPrice($any($event.target).value)" placeholder="Any" />
+    </label>
+  </div>
+
+  <div class="examples">
+    <span class="muted">Try:</span>
+    @for (example of examples; track example) {
+      <button type="button" class="btn btn-sm" (click)="useExample(example)">{{ example }}</button>
+    }
+  </div>
+
+  @if (responses().length === 0) {
+    <div class="intro card">
+      <h3>Search by meaning, not by words</h3>
+      <p class="muted">
+        <strong>Semantic</strong> search turns your words into an embedding and finds the products with the closest embeddings,
+        so “keep my coffee hot” finds a travel mug even though none of those words are in it.
+        <strong>Keyword</strong> search only finds products that contain your exact words. Pick <strong>Compare both</strong> to see the difference.
+      </p>
+      @if (categories().length === 0) {
+        <p>No products yet. Go to <strong>Products</strong> and click <strong>Add sample products</strong>.</p>
+      }
+    </div>
+  }
+
+  <div class="columns" [class.two]="responses().length === 2">
+    @for (response of responses(); track response.mode) {
+      <section>
+        <h3 class="column-title">
+          {{ response.mode }} · {{ response.results.length }} result{{ response.results.length === 1 ? '' : 's' }}
+          <span class="muted">({{ response.elapsedMs }} ms)</span>
+        </h3>
+        <div class="grid">
+          @for (result of response.results; track result.product.id) {
+            <app-product-card [result]="result" [selected]="result.product.id === selected()?.id" (picked)="select(result.product)" />
+          } @empty {
+            <p class="muted empty">
+              Nothing found for “{{ response.query }}”.
+              @if (response.mode === 'Keyword') {
+                No product contains all of these words.
+              } @else {
+                No product is close enough in meaning (see Search:MaxDistance).
+              }
+            </p>
+          }
+        </div>
+      </section>
+    }
+  </div>
+
+  @if (selected(); as product) {
+    <section class="similar card">
+      <h3>Similar to “{{ product.name }}”</h3>
+      <p class="muted small">Found with the product's own embedding, so no AI call is needed.</p>
+      <div class="grid">
+        @for (result of similar(); track result.product.id) {
+          <app-product-card [result]="result" (picked)="select(result.product)" />
+        } @empty {
+          <p class="muted"><span class="spinner"></span></p>
+        }
+      </div>
+    </section>
+  }
+</div>

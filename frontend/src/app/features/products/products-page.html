@@ -1,0 +1,84 @@
+<div class="page">
+  <header class="page-header">
+    <div>
+      <h2>Products</h2>
+      <p class="muted">Saving a product turns its name, category, brand and description into an embedding (price is a normal filter).</p>
+    </div>
+    <div class="actions">
+      <button type="button" class="btn" (click)="addSamples()" [disabled]="addingSamples()">
+        @if (addingSamples()) {
+          <span class="spinner"></span> Adding…
+        } @else {
+          Add sample products
+        }
+      </button>
+      <button type="button" class="btn btn-primary" (click)="add()">+ New product</button>
+    </div>
+  </header>
+
+  <div class="body" [class.with-form]="editingId() !== null">
+    <div class="list">
+      @if (loading()) {
+        <p class="muted"><span class="spinner"></span> Loading…</p>
+      } @else {
+        @for (product of products(); track product.id) {
+          <article class="product card" [class.active]="product.id === editingId()">
+            <div class="product-top">
+              <span class="badge">{{ product.category }}</span>
+              <strong>{{ formatPrice(product.price) }}</strong>
+            </div>
+            <h3>{{ product.name }}</h3>
+            <span class="muted small">{{ product.brand }}</span>
+            <p class="description muted">{{ product.description }}</p>
+            <div class="product-actions">
+              <button type="button" class="btn btn-sm" (click)="edit(product)">Edit</button>
+              <button type="button" class="btn btn-sm btn-danger" (click)="remove(product)">Delete</button>
+            </div>
+          </article>
+        } @empty {
+          <div class="empty card">
+            <p>No products yet.</p>
+            <p class="muted">Click <strong>Add sample products</strong> to add 24 example products.</p>
+          </div>
+        }
+      }
+    </div>
+
+    @if (editingId() !== null) {
+      <form class="editor card" (submit)="$event.preventDefault(); save()">
+        <h3>{{ editingId() === 'new' ? 'New product' : 'Edit product' }}</h3>
+
+        <label for="name">Name</label>
+        <input id="name" type="text" maxlength="200" [value]="form().name" (input)="setField('name', $event)" />
+
+        <div class="row">
+          <div>
+            <label for="category">Category</label>
+            <input id="category" type="text" maxlength="60" placeholder="Electronics…" [value]="form().category" (input)="setField('category', $event)" />
+          </div>
+          <div>
+            <label for="brand">Brand</label>
+            <input id="brand" type="text" maxlength="60" [value]="form().brand" (input)="setField('brand', $event)" />
+          </div>
+        </div>
+
+        <label for="price">Price (AED)</label>
+        <input id="price" type="number" min="0" step="1" [value]="form().price" (input)="setField('price', $event)" />
+
+        <label for="description">Description</label>
+        <textarea id="description" rows="7" maxlength="4000" [value]="form().description" (input)="setField('description', $event)"></textarea>
+
+        <div class="editor-actions">
+          <button type="button" class="btn" (click)="cancel()">Cancel</button>
+          <button type="submit" class="btn btn-primary" [disabled]="!canSave()">
+            @if (saving()) {
+              <span class="spinner"></span> Saving…
+            } @else {
+              Save
+            }
+          </button>
+        </div>
+      </form>
+    }
+  </div>
+</div>
