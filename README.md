@@ -1,5 +1,7 @@
 # Product Search
 
+[![build](https://github.com/avshaheen/ProductSearch/actions/workflows/ci.yml/badge.svg)](https://github.com/avshaheen/ProductSearch/actions/workflows/ci.yml)
+
 Semantic search for a product catalog. A shopper describes what they need, for example *"keep my coffee hot"*, and gets the insulated travel mug, even though none of those words appear in the product's text.
 
 It uses the same stack and the same 3-project layout as Chat with PDF and Support Assistant. It is the smallest of the three because it needs **no chat model**: the search only compares embeddings.
